@@ -11,17 +11,21 @@ The repository includes four preprocessing helper tools for
 They are built from `src/genulens/tools/pre_gapmoe/` and linked against the
 shared `genulens_core` library.
 
-## Current status
+## Prepare a prior for inference
 
-These tools are still implemented as command-line programs internally, but the
-Python extension exposes a small `genulens.pre_gapmoe` API that runs the bundled
-helpers and returns table objects with `columns`, `shape`, `command`, `stdout`,
-and `to_numpy()`.
+In GAPMOE, call `Histogram.prepare(directory, galaxy="koshimoto", l=l, b=b)`.
+It runs the native helpers, writes a reusable event directory and records the
+settings. Pass `source_bands=("F087mag", "F146mag")` to prepare a Roman2024
+source table alongside the motion and distance distributions. MOASARC can
+then use the prepared model for source-photometry inference.
+See the [GAPMOE histogram guide](https://github.com/NunotaKansuke/gapmoe/blob/dev/docs/getting-started.rst).
 
-This removes the need for downstream packages to find a separate genulens
-checkout when genulens is installed from a wheel. A future implementation may
-move these helpers fully into library-level C++ result types, but the public
-Python call shape is intended to remain stable.
+For direct access to individual tables, `genulens.pre_gapmoe` runs the bundled
+helpers and returns `columns`, `shape`, `command`, `stdout` and `to_numpy()`.
+In grid mode, `JOINTMOTION=1` on `murel_distribution` adds joint counts of
+speed and position angle for each lens component and source group. These
+counts are comment records in `stdout`; the numeric array contains the
+ordinary histogram columns. GAPMOE uses the joint records during inference.
 
 ## Build
 

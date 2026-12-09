@@ -3,13 +3,13 @@
 This directory is the user and collaborator guide for the refactored
 `genulens` v2 codebase.
 
-Start with the repository README for a high-level overview. Use these pages for
-the working details.
+To generate your first weighted event sample, start with the [repository
+README](../README.md). Choose a guide below for the next calculation.
 
 ## User guides
 
 - [Quick start](quickstart.md): build the project, import the Python extension,
-  run a simulation, and convert results to pandas.
+  run a simulation, and inspect its weighted rows.
 - [Python API](python_api.md): `Config`, `SimulationResult`, event labels,
   observation constraints, sampling options, and custom likelihoods.
 - [Source-forward mode](source_forward.md): classic source selection versus
@@ -20,8 +20,8 @@ the working details.
   and map workflows.
 - [Isochrone systematics](isochrone_systematics.md): PARSEC/MIST tables,
   alpha-enhanced MIST experiments, and scientific caveats.
-- [`pre_gapmoe` tools](pre_gapmoe.md): build and usage notes for the helper
-  command-line tools.
+- [`pre_gapmoe` tools](pre_gapmoe.md): prepare a reusable histogram prior in GAPMOE, or
+  call individual mass, distance and motion helpers from Python or the CLI.
 
 ## Developer notes
 

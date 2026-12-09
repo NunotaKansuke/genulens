@@ -1,7 +1,6 @@
 # Quick start
 
-This page shows the shortest path from a source checkout to a Python
-simulation.
+Start with an installed wheel or build the version in your checkout.
 
 ## Install
 
@@ -84,12 +83,12 @@ pip install -e .
 ## Run a simulation
 
 ```python
-import pandas as pd
 import genulens
 
 cfg = genulens.Config(l=1.0, b=-3.9, n_simu=20_000, seed=42)
 result = genulens.simulate(cfg)
-df = pd.DataFrame(result.to_numpy(), columns=result.columns)
+rows = result.to_numpy()
+print(rows.shape, result.columns)
 ```
 
 `result.columns` gives the column order. Use the `wtj` column for histograms,
