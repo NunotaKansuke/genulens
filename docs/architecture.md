@@ -13,7 +13,7 @@ The refactor is organized around four goals:
 2. Keep the command-line program compatible with existing workflows.
 3. Move the simulation toward explicit objects for configuration, prepared
    runtime state, and event generation.
-4. Eventually share the same model objects with the `pre_gapmoe` helper tools.
+4. Expose the model library and headers to downstream native adapters.
 
 The v2 public branch focuses on goals 1 and 2 while exposing the source-forward
 and event-rate APIs needed for physically motivated prior construction.
@@ -101,7 +101,7 @@ The following parts are intentionally not fully cleaned up yet:
 - Some CLI header and input-parameter printing still lives in `sampler.cpp`.
 - `active_state` and related compatibility macros remain in the runtime layer.
 - `raw_cli_args` still exists for legacy options.
-- `pre_gapmoe` tools are still command-line stdout tools, not Python direct APIs.
+- GAPMOE builds its preprocessing tools against the installed genulens model library.
 
 These are not blockers for the v2 public branch. They should be handled
 incrementally to avoid changing too much scientific logic at once.
@@ -115,5 +115,3 @@ incrementally to avoid changing too much scientific logic at once.
    painful, not preemptively.
 4. Treat `active_state` removal as a larger scientific-kernel refactor requiring
    careful regression tests.
-5. Add direct Python APIs for `pre_gapmoe` only after the CLI helper behavior is
-   stable and covered by tests.

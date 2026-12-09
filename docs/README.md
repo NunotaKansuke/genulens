@@ -20,8 +20,7 @@ README](../README.md). Choose a guide below for the next calculation.
   and map workflows.
 - [Isochrone systematics](isochrone_systematics.md): PARSEC/MIST tables,
   alpha-enhanced MIST experiments, and scientific caveats.
-- [`pre_gapmoe` tools](pre_gapmoe.md): prepare a reusable histogram prior in GAPMOE, or
-  call individual mass, distance and motion helpers from Python or the CLI.
+- [GAPMOE](https://github.com/NunotaKansuke/gapmoe/tree/dev): prepare genulens or SynthPop priors for light-curve inference.
 
 ## Developer notes
 
