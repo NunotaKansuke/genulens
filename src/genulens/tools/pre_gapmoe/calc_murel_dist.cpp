@@ -246,6 +246,9 @@ int main(int argc, char **argv)
     // GRID MODE (default)
     // ====================================================================
     if (GRID == 1) {
+        const bool joint_motion = getOptioni(argc, argv, "JOINTMOTION", 1, 0);
+        constexpr int nr = 24, na = 24;
+        if (joint_motion) printf("# gapmoe_schema: joint_motion_v1\n");
         int nDL = (int)((DLmax - DLmin) / DLstep);
         int nDS = (int)((DSmax - DSmin) / DSstep);
         printf("# Grid: DL [%.0f, %.0f] step %.0f pc (%d bins)\n", DLmin, DLmax, DLstep, nDL);
@@ -314,6 +317,7 @@ int main(int argc, char **argv)
             int mu_n_active = 0, phi_n_active = 0, converged = 0;
             int converged_mu = 0, converged_phi = 0;
 
+            long joint[11][kSourceGroupCount][nr][na] = {};
             while (wtot < Nsimu) {
                 double ran_L = ctx.runtime.rng->uniform();
                 int i_l = ncomp - 1;
@@ -342,6 +346,13 @@ int main(int argc, char **argv)
 
                 wtot += 1.0;
                 const int group = source_group(i_s);
+                if (joint_motion) {
+                    const double squared = murel * murel;
+                    int r = (int)(nr * squared / (36.0 + squared));
+                    if (r >= nr) r = nr - 1;
+                    int a = (int)(na * (phi + PI) / (2 * PI)) % na;
+                    ++joint[i_l][group][r][a];
+                }
                 if (SOURCEGROUPS) source_draws[group] += 1.0;
                 int ibin = (int)(murel / dmu);
                 if (ibin < nbins) {
@@ -368,6 +379,18 @@ int main(int argc, char **argv)
             }
 
             if (wtot <= 0) continue;
+            if (joint_motion) {
+                for (int l = 0; l < ncomp; ++l)
+                    for (int g = 0; g < kSourceGroupCount; ++g)
+                        for (int r = 0; r < nr; ++r) {
+                            long total = 0;
+                            for (long count : joint[l][g][r]) total += count;
+                            if (!total) continue;
+                            printf("# joint %.1f %.1f %d %d %d", DS_c, DL_c, l, g, r);
+                            for (long count : joint[l][g][r]) printf(" %ld", count);
+                            printf("\n");
+                        }
+            }
             if (AUTOERR && !converged) {
                 converged_mu = check_hist_precision(hist, nbins, wtot, ERR_TARGET,
                     ERR_CDFLO, ERR_CDFHI, ERR_MINPROB, ERR_FRAC,
