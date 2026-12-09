@@ -60,6 +60,7 @@ std::string default_isochrone_table_path(const IsochroneLibrarySpec &input)
     validate_photometry(input.photometry);
 
     if (family == "parsec" && abundance == "solar_scaled") {
+        if (input.photometry == "roman") return "source_photometry/parsec_cmd/roman2024.dat";
         return "source_photometry/parsec_cmd/metallicity_grid/normalized/all_" +
                input.photometry + "_parsec.dat";
     }

@@ -1,4 +1,5 @@
 #include "genulens/options.hpp"
+#include "genulens/io/input_data.hpp"
 #include "genulens/model/extinction.hpp"
 #include "genulens/model/extinction_map.hpp"
 #include "genulens/model/forward_source.hpp"
@@ -274,6 +275,9 @@ PYBIND11_MODULE(genulens, m)
         .def_readwrite("photometry", &genulens::model::IsochroneLibrarySpec::photometry)
         .def_readwrite("abundance", &genulens::model::IsochroneLibrarySpec::abundance)
         .def_readwrite("alpha_fe", &genulens::model::IsochroneLibrarySpec::alpha_fe);
+    m.def("resolve_isochrone_table", [](const genulens::model::IsochroneLibrarySpec &spec) {
+        return std::filesystem::absolute(genulens::resolve_input_file(genulens::model::default_isochrone_table_path(spec)));
+    }, py::arg("spec") = genulens::model::IsochroneLibrarySpec{});
     m.def("default_isochrone_table_path",
           &genulens::model::default_isochrone_table_path,
           py::arg("spec"));
@@ -290,6 +294,11 @@ PYBIND11_MODULE(genulens, m)
         .def_readonly("Hmag", &genulens::model::ReferenceBandExtinction::h_band)
         .def_readonly("Kmag", &genulens::model::ReferenceBandExtinction::k_band)
         .def_readonly("EVI", &genulens::model::ReferenceBandExtinction::color_vi)
+        .def_property_readonly("F062mag", [](const genulens::model::ReferenceBandExtinction &ref) { return ref.additional_wfi[0]; })
+        .def_property_readonly("F106mag", [](const genulens::model::ReferenceBandExtinction &ref) { return ref.additional_wfi[1]; })
+        .def_property_readonly("F129mag", [](const genulens::model::ReferenceBandExtinction &ref) { return ref.additional_wfi[2]; })
+        .def_property_readonly("F158mag", [](const genulens::model::ReferenceBandExtinction &ref) { return ref.additional_wfi[3]; })
+        .def_property_readonly("F184mag", [](const genulens::model::ReferenceBandExtinction &ref) { return ref.additional_wfi[4]; })
         .def_readonly("F087mag", &genulens::model::ReferenceBandExtinction::f087_band)
         .def_readonly("F146mag", &genulens::model::ReferenceBandExtinction::f146_band)
         .def_readonly("F213mag", &genulens::model::ReferenceBandExtinction::f213_band);
@@ -427,7 +436,9 @@ PYBIND11_MODULE(genulens, m)
                  cfg.source.mode = "isochrone";
                  if (band == "Vmag" || band == "Imag") {
                      cfg.source.photometry = "prime";
-                 } else if (band == "F087mag" || band == "F146mag" || band == "F213mag" ||
+                 } else if (band == "F062mag" || band == "F087mag" || band == "F106mag" ||
+                            band == "F129mag" || band == "F146mag" || band == "F158mag" ||
+                            band == "F184mag" || band == "F213mag" ||
                             band == "Jmag_2mass" || band == "Hmag_2mass" || band == "Ksmag_2mass") {
                      cfg.source.photometry = "roman";
                  } else {
@@ -451,7 +462,7 @@ PYBIND11_MODULE(genulens, m)
              py::arg("band") = "Imag",
              py::arg("apparent") = true,
              py::arg("min_mass") = 0.09,
-             py::arg("max_mass") = 1.0,
+             py::arg("max_mass") = std::numeric_limits<double>::infinity(),
              py::arg("family") = "parsec",
              py::arg("abundance") = "solar_scaled",
              py::arg("alpha_fe") = 0.0,
@@ -953,6 +964,9 @@ PYBIND11_MODULE(genulens, m)
             genulens::RandomEngine rng(seed);
             return generator.sample_many(query, n_sources, rng);
         }, py::arg("query"), py::arg("n_sources"), py::arg("seed") = 12304357UL)
+        .def("component_quadrature", &genulens::model::ForwardSourceGenerator::component_quadrature,
+             py::arg("component_index"), py::arg("min_mass") = 0.09,
+             py::arg("max_mass") = std::numeric_limits<double>::infinity(), py::arg("subdivisions") = 4)
         .def("imf_quadrature", &genulens::model::ForwardSourceGenerator::imf_quadrature,
              py::arg("query"), py::arg("n_points"))
         .def("selection_probability",

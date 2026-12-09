@@ -1,5 +1,7 @@
 #include "genulens/model/forward_source.hpp"
 
+#include "genulens/model/source_population_prior.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
@@ -312,6 +314,47 @@ ForwardSourceResult ForwardSourceGenerator::imf_quadrature(const ForwardSourceQu
         result.sources.push_back(std::move(source));
     }
     return result;
+}
+
+std::pair<ForwardSourceResult, std::vector<double>> ForwardSourceGenerator::component_quadrature(
+    int component_index, double min_mass, double max_mass, int subdivisions) const
+{
+    if (!(min_mass > 0.0 && max_mass > min_mass) || subdivisions < 1)
+        throw std::invalid_argument("invalid source mass bounds or subdivisions");
+    ForwardSourceQuery query;
+    query.component_index = component_index == 10 ? 7 : component_index;
+    const auto name = StellarPopulationModel::component_name(query.component_index);
+    const auto mixture = component_weights_for_query(query);
+    ForwardSourceResult result;
+    result.bands = bands();
+    std::vector<double> weights;
+    for (const auto &point : SourcePopulationPrior::points_for_component(query.component_index)) {
+        IsochroneQuery star{point.log_age, point.metallicity_mh, 0.0, name};
+        for (std::size_t i = 0; i < mixture.size(); ++i) {
+            if (mixture[i] == 0.0 || point.weight == 0.0) continue;
+            const auto &grid = population_components_[i].population_model.isochrones();
+            const auto knots = grid.mass_knots(star);
+            const double lo = std::max({min_mass, knots.front(), mass_grid_.mass.front()});
+            const double hi = std::min({max_mass, knots.back(), mass_grid_.mass.back()});
+            const double total = imf_integral(lo, hi);
+            if (!(total > 0.0)) throw std::runtime_error("empty source IMF support");
+            for (std::size_t k = 1; k < knots.size(); ++k) {
+                const double left = std::max(lo, knots[k-1]), right = std::min(hi, knots[k]);
+                if (right <= left) continue;
+                const double cdf = interpolate_cumulative(mass_grid_, std::log10(left));
+                const double step = imf_integral(left, right) / subdivisions;
+                if (step <= 0.0) continue;
+                for (int j = 0; j < subdivisions; ++j) {
+                    star.initial_mass_msun = invert_cumulative(mass_grid_, cdf + (j + 0.5) * step);
+                    auto properties = grid.lookup(star);
+                    const double theta = angular_radius_microarcsec(properties.radius_rsun, 10.0);
+                    result.sources.push_back({std::move(properties), 10.0, theta});
+                    weights.push_back(point.weight * mixture[i] * step / total);
+                }
+            }
+        }
+    }
+    return {std::move(result), std::move(weights)};
 }
 
 double ForwardSourceGenerator::selection_probability(const ForwardSourceQuery &query) const

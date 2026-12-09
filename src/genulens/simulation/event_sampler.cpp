@@ -38,6 +38,8 @@ double extinction_for_band(const model::BandExtinction &dust,
     if (band == "Jmag_2mass" || band == "Jmag") return dust.j_band;
     if (band == "Hmag_2mass" || band == "Hmag") return dust.h_band;
     if (band == "Ksmag_2mass" || band == "Kmag" || band == "K_L") return dust.k_band;
+    const int index = genulens::model::additional_wfi_index(band);
+    if (index >= 0) return dust.additional_wfi[index];
     if (band == "F087mag") return dust.f087_band;
     if (band == "F146mag") return dust.f146_band;
     if (band == "F213mag") return dust.f213_band;

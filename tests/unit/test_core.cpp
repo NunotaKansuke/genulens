@@ -106,9 +106,9 @@ int main()
     std::filesystem::current_path(cwd);
 
     const auto roman_isochrones = genulens::model::IsochroneGrid::load_default_roman();
-    require(roman_isochrones.row_count() == 41039, "Roman isochrone row count changed");
+    require(roman_isochrones.row_count() == 41050, "Roman isochrone row count changed");
     require(roman_isochrones.sequence_count() == 113, "Roman isochrone sequence count changed");
-    require(roman_isochrones.bands().size() == 6, "Roman isochrone band count changed");
+    require(roman_isochrones.bands().size() == 8, "Roman isochrone band count changed");
 
     genulens::model::IsochroneQuery iso_query;
     iso_query.component = "thin1";
@@ -121,7 +121,7 @@ int main()
     require(std::abs(roman_star.initial_mass_msun - 0.1000000015) < 1e-9, "isochrone mass lookup failed");
     require(std::abs(roman_star.teff_k - 2886.02441) < 1e-5, "isochrone Teff lookup failed");
     require(roman_star.absolute_magnitudes.count("F146mag") == 1, "Roman isochrone F146 band missing");
-    require(std::abs(roman_star.absolute_magnitudes.at("F146mag") - 9.251) < 1e-12,
+    require(std::abs(roman_star.absolute_magnitudes.at("F146mag") - 9.260) < 1e-12,
             "Roman isochrone F146 lookup failed");
 
     genulens::model::MagnitudeSelection f146_cut;
@@ -224,7 +224,7 @@ int main()
     source_query.max_initial_mass_msun = 0.11;
     const auto source_batch = source_generator.sample_many(source_query, 4, source_rng);
     require(source_batch.row_count() == 4, "forward source result row count failed");
-    require(source_batch.column_count() == 16, "forward source result column count failed");
+    require(source_batch.column_count() == 18, "forward source result column count failed");
     require(source_batch.columns().back() == "M_F213mag_S", "forward source result band columns failed");
     require(source_batch.flattened_rows().size() == source_batch.row_count() * source_batch.column_count(),
             "forward source result flattening failed");
@@ -251,7 +251,7 @@ int main()
     });
     require(source_result.events.size() == 5, "forward source simulator result size failed");
     require(source_result.include_source_properties, "forward source result flag failed");
-    require(source_result.column_count() == 33, "forward source result column count failed");
+    require(source_result.column_count() == 35, "forward source result column count failed");
     require(source_result.columns().back() == "M_F213mag_S", "forward source result band columns failed");
     require(std::isfinite(source_result.events.front().source_teff_k),
             "forward source event Teff missing");

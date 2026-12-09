@@ -179,7 +179,7 @@ def test_python_genstars_extinction_map_api():
 
 def test_python_isochrone_grid_lookup():
     grid = genulens.IsochroneGrid.load_default_for_bands(["F146mag"])
-    assert grid.row_count == 41039
+    assert grid.row_count == 41050
     assert grid.sequence_count == 113
     assert "F146mag" in grid.bands
 
@@ -192,7 +192,7 @@ def test_python_isochrone_grid_lookup():
     star = grid.lookup(query)
     assert star.component == "thin1"
     assert np.isclose(star.teff_k, 2886.02441)
-    assert np.isclose(star.absolute_magnitudes["F146mag"], 9.251)
+    assert np.isclose(star.absolute_magnitudes["F146mag"], 9.260)
 
 
 def test_python_isochrone_grid_maps_discontinuities_to_higher_mass_state():
@@ -508,7 +508,7 @@ def test_python_simulation_forward_source_absolute_selection():
 
 
 def test_forward_source_isochrone_mixture_same_table_matches_default():
-    table = "source_photometry/parsec_cmd/metallicity_grid/normalized/all_roman_parsec.dat"
+    table = "source_photometry/parsec_cmd/roman2024.dat"
     default = genulens.ForwardSourceGenerator.load_default_for_bands(["F146mag"])
     mixed = genulens.ForwardSourceGenerator.load_mixture(table, table, 0.5)
 
@@ -543,7 +543,7 @@ def test_python_default_isochrone_table_paths():
     spec.abundance = "solar_scaled"
     assert (
         genulens.default_isochrone_table_path(spec)
-        == "source_photometry/parsec_cmd/metallicity_grid/normalized/all_roman_parsec.dat"
+        == "source_photometry/parsec_cmd/roman2024.dat"
     )
 
     spec.family = "mist"
@@ -896,3 +896,43 @@ def test_selection_probability_apparent_offset():
     assert p_near != p_far
     assert 0.0 <= p_near <= 1.0
     assert 0.0 <= p_far <= 1.0
+
+
+def test_roman2024_component_quadrature_matches_direct_stars():
+    bands = [f"F{code}mag" for code in ("062", "087", "106", "129", "146", "158", "184", "213")]
+    generator = genulens.ForwardSourceGenerator.load_default_for_bands(bands)
+    component = 8
+    rows, weights = generator.component_quadrature(component)
+    weights = np.asarray(weights)
+    assert np.all(weights > 0)
+    np.testing.assert_allclose(weights.sum(), 1.0)
+    assert set(rows.bands) == set(bands)
+    # Independently draw age/metallicity and IMF samples as in unselected events.
+    points = genulens.SourcePopulationPrior.points_for_component(component)
+    counts = np.random.default_rng(171).multinomial(60_000, [p.weight for p in points])
+    draws = []
+    for seed, (point, count) in enumerate(zip(points, counts), 541):
+        q = genulens.ForwardSourceQuery()
+        q.component_index = component
+        q.use_default_log_age = q.use_default_metallicity = False
+        q.log_age, q.metallicity_mh = point.log_age, point.metallicity_mh
+        draws.append(generator.sample_many(q, int(count), seed).to_numpy())
+    direct = np.concatenate(draws)
+    cols = rows.columns
+    def regions(x):
+        mag = x[:, cols.index("M_F146mag_S")]
+        color = x[:, cols.index("M_F087mag_S")] - mag
+        radius = x[:, cols.index("R_S")]
+        return (radius > 3, mag < 5, color > 1, (radius > 3) & (color > 0.5) & (mag < 3))
+    for exact, sampled in zip(regions(rows.to_numpy()), regions(direct)):
+        p = weights @ exact
+        assert abs(sampled.mean() - p) < 5 * np.sqrt(p * (1-p) / len(direct)) + 1 / len(direct)
+
+
+@pytest.mark.parametrize("band", ["F062mag", "F106mag", "F129mag", "F158mag", "F184mag"])
+def test_roman2024_apparent_selection(band):
+    cfg = genulens.Config(l=1.0, b=-3.9, n_simu=2, seed=1234)
+    cfg.use_isochrone_source(band=band, i_min=10.0, i_max=25.0)
+    cfg.use_genstars_extinction_map()
+    result = genulens.simulate(cfg)
+    assert np.isfinite(result.to_numpy()[:, result.columns.index(f"M_{band}_S")]).all()

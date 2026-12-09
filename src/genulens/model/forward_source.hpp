@@ -8,6 +8,7 @@
 #include <limits>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace genulens::model {
@@ -84,6 +85,10 @@ public:
     /// Every returned row has the same IMF probability weight.
     ForwardSourceResult imf_quadrature(const ForwardSourceQuery &query,
                                        std::size_t n_points) const;
+    // Intrinsic distribution of luminous stars, including the event sampler's
+    // age/metallicity mixture and IMF probability across every mass segment.
+    std::pair<ForwardSourceResult, std::vector<double>> component_quadrature(
+        int component_index, double min_mass, double max_mass, int subdivisions) const;
     double selection_probability(const ForwardSourceQuery &query) const;
 
 private:

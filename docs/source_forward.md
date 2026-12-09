@@ -153,3 +153,22 @@ For notebooks, see
 - [Extinction](extinction.md)
 - [Isochrone systematics](isochrone_systematics.md)
 - [Optical-depth and event-rate maps](rate_maps.md)
+
+### Roman WFI source tables
+
+Pure Roman band requests use the PARSEC/CMD 3.9 Roman2024 Vega table
+(`source_photometry/parsec_cmd/roman2024.dat`, 41,050 rows). The eight columns
+are F062mag, F087mag, F106mag, F129mag, F146mag, F158mag, F184mag and F213mag.
+This is the same March 2024 mean-WFI-response grid used in GAPMOE's stellar
+radius relation (SHA-256 74b4cc4bd049e861f2feac62fa0e4f5020648dc792f748ccaff1675af8f96986).
+For automatic apparent cuts, the five newly supported filters use the genstars
+extinction law at their nominal central wavelengths. These coefficients are a
+monochromatic approximation. Requests combining 2MASS and Roman use the legacy
+joint grid, which covers F087, F146 and F213. The default alpha-mixture
+uses the historical overlapping filters of its two libraries.
+
+`generator.component_quadrature(component_index)` returns intrinsic rows at
+10 pc and their normalized weights. It uses the event sampler's component
+age/metallicity prior and integrates the IMF separately between consecutive
+isochrone masses, including narrow post-main-sequence intervals. It takes no
+magnitude cut. Distance, extinction and selection belong at evaluation time.

@@ -20,15 +20,20 @@ ExponentialDustExtinction::ExponentialDustExtinction(double scale_pc, double ref
     evi0_ = denominator != 0.0 ? reference.color_vi / denominator : 0.0;
     f0870_ = denominator != 0.0 ? reference.f087_band / denominator : 0.0;
     f1460_ = denominator != 0.0 ? reference.f146_band / denominator : 0.0;
+    for (std::size_t i = 0; i < additional_wfi0_.size(); ++i)
+        additional_wfi0_[i] = denominator > 0 ? reference.additional_wfi[i] / denominator : 0.0;
     f2130_ = denominator != 0.0 ? reference.f213_band / denominator : 0.0;
 }
 
 BandExtinction ExponentialDustExtinction::at_distance(double distance_pc) const
 {
     const double factor = 1.0 - std::exp(-distance_pc / scale_pc_);
-    return {av0_ * factor, ai0_ * factor, aj0_ * factor, ah0_ * factor,
+    BandExtinction result{av0_ * factor, ai0_ * factor, aj0_ * factor, ah0_ * factor,
             ak0_ * factor, evi0_ * factor, f0870_ * factor, f1460_ * factor,
             f2130_ * factor};
+    for (std::size_t i = 0; i < additional_wfi0_.size(); ++i)
+        result.additional_wfi[i] = additional_wfi0_[i] * factor;
+    return result;
 }
 
 double ExponentialDustExtinction::distance_modulus_term(double distance_pc) const
@@ -157,6 +162,17 @@ double genstars_alam_per_ejk(double l_deg, double b_deg, double wavelength_nm,
 
 } // namespace
 
+// Nominal central wavelengths in nm for the additional WFI filters.
+static constexpr std::array<int, 5> additional_wfi_nm{620, 1060, 1290, 1580, 1840};
+
+int additional_wfi_index(const std::string &band)
+{
+    static const std::array<std::string, 5> names{"F062mag", "F106mag", "F129mag", "F158mag", "F184mag"};
+    for (std::size_t i = 0; i < names.size(); ++i)
+        if (band == names[i]) return static_cast<int>(i);
+    return -1;
+}
+
 ReferenceBandExtinction genstars_reference_extinction(double l_deg, double b_deg,
                                                       double ejk_reference,
                                                       int extinction_law)
@@ -171,6 +187,8 @@ ReferenceBandExtinction genstars_reference_extinction(double l_deg, double b_deg
     ref.f087_band = ejk_reference * genstars_alam_per_ejk(l_deg, b_deg, 867.590, extinction_law);
     ref.f146_band = ejk_reference * genstars_alam_per_ejk(l_deg, b_deg, 1367.793, extinction_law);
     ref.f213_band = ejk_reference * genstars_alam_per_ejk(l_deg, b_deg, 2112.465, extinction_law);
+    for (std::size_t i = 0; i < additional_wfi_nm.size(); ++i)
+        ref.additional_wfi[i] = ejk_reference * genstars_alam_per_ejk(l_deg, b_deg, additional_wfi_nm[i], extinction_law);
     return ref;
 }
 

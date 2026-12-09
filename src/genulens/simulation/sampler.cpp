@@ -116,6 +116,11 @@ gmodel::ForwardSourceGenerator make_forward_source_generator(const GenulensConfi
     const bool uses_alpha_table =
         source.alpha_enhanced_fraction > 0.0 || has_positive_component_alpha;
     auto primary_default_table_path = [&]() -> std::string {
+        // MIST and the historical 2MASS/Roman aggregate have matching columns.
+        if (uses_alpha_table && source.photometry == "roman" &&
+            gmodel::normalize_isochrone_family(source.isochrone_family) == "parsec" &&
+            gmodel::normalize_isochrone_abundance(source.isochrone_abundance, source.isochrone_alpha_fe) == "solar_scaled")
+            return "source_photometry/parsec_cmd/metallicity_grid/normalized/all_roman_parsec.dat";
         return gmodel::default_isochrone_table_path({
             source.isochrone_family,
             source.photometry,
@@ -167,6 +172,8 @@ gmodel::ForwardSourceGenerator make_forward_source_generator(const GenulensConfi
         return gmodel::ForwardSourceGenerator::load_default_prime(source_imf);
     }
     if (config.forward_source.photometry == "roman") {
+        if (!source.selection_bands.empty())
+            return gmodel::ForwardSourceGenerator::load_default_for_bands(source.selection_bands, source_imf);
         return gmodel::ForwardSourceGenerator::load_default_roman(source_imf);
     }
     throw std::runtime_error("unknown forward source photometry: " + config.forward_source.photometry);
@@ -262,6 +269,12 @@ void validate_apparent_source_band(const gmodel::ExponentialDustExtinction &exti
         if (extinction.ak0() <= 0.0) {
             throw std::runtime_error("apparent source selection for K band requires AKrc > 0 or auto extinction");
         }
+        return;
+    }
+    const int index = gmodel::additional_wfi_index(band);
+    if (index >= 0) {
+        if (!(extinction.at_distance(extinction.reference_distance_pc()).additional_wfi[index] > 0))
+            throw std::runtime_error("apparent source selection for " + band + " requires auto extinction");
         return;
     }
     if (band == "F087mag") {

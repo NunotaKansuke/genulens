@@ -1,5 +1,8 @@
 #pragma once
 
+#include <array>
+#include <string>
+
 namespace genulens::model {
 
 struct BandExtinction {
@@ -12,6 +15,7 @@ struct BandExtinction {
     double f087_band = 0.0;
     double f146_band = 0.0;
     double f213_band = 0.0;
+    std::array<double, 5> additional_wfi{};
 };
 
 struct ReferenceBandExtinction {
@@ -24,6 +28,7 @@ struct ReferenceBandExtinction {
     double f087_band = 0.0;
     double f146_band = 0.0;
     double f213_band = 0.0;
+    std::array<double, 5> additional_wfi{};
 };
 
 class ExponentialDustExtinction {
@@ -57,8 +62,10 @@ private:
     double f0870_ = 0.0;
     double f1460_ = 0.0;
     double f2130_ = 0.0;
+    std::array<double, 5> additional_wfi0_{};
 };
 
+int additional_wfi_index(const std::string &band);
 ReferenceBandExtinction genstars_reference_extinction(double l_deg, double b_deg,
                                                       double ejk_reference,
                                                       int extinction_law);

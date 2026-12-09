@@ -18,7 +18,7 @@
     "parsec": {
       "status": "available",
       "solar_scaled": {
-        "roman": "source_photometry/parsec_cmd/metallicity_grid/normalized/all_roman_parsec.dat",
+        "roman": "source_photometry/parsec_cmd/roman2024.dat",
         "prime": "source_photometry/parsec_cmd/metallicity_grid/normalized/all_prime_parsec.dat"
       },
       "alpha_enhanced": {

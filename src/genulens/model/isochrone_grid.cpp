@@ -92,14 +92,14 @@ void intersect_linear_constraint(double y0, double y1, double ymin, double ymax,
 
 IsochroneGrid IsochroneGrid::load_default_roman()
 {
-    return load("source_photometry/parsec_cmd/metallicity_grid/normalized/all_roman_parsec.dat");
+    return load("source_photometry/parsec_cmd/roman2024.dat");
 }
 
 IsochroneGrid IsochroneGrid::load_default_for_bands(const std::vector<std::string> &bands)
 {
     if (bands.empty()) throw std::runtime_error("at least one isochrone band is required");
     const std::vector<std::string> optical = {"Vmag", "Imag"};
-    const std::vector<std::string> roman = {"F087mag", "F146mag", "F213mag"};
+    const std::vector<std::string> roman = {"F062mag", "F087mag", "F106mag", "F129mag", "F146mag", "F158mag", "F184mag", "F213mag"};
     const std::vector<std::string> shared = {"Jmag_2mass", "Hmag_2mass", "Ksmag_2mass"};
     bool needs_optical = false;
     bool needs_roman = false;
@@ -117,7 +117,18 @@ IsochroneGrid IsochroneGrid::load_default_for_bands(const std::vector<std::strin
             "requested isochrone bands span the optical and Roman tables; "
             "provide a custom table containing all requested bands");
     }
-    return needs_optical ? load_default_prime() : load_default_roman();
+    if (needs_optical) return load_default_prime();
+    for (const auto &band : bands) {
+        if (std::find(shared.begin(), shared.end(), band) != shared.end()) {
+            auto grid = load("source_photometry/parsec_cmd/metallicity_grid/normalized/all_roman_parsec.dat");
+            for (const auto &requested : bands) {
+                if (std::find(grid.bands().begin(), grid.bands().end(), requested) == grid.bands().end())
+                    throw std::runtime_error("no combined Roman and 2MASS table for band: " + requested);
+            }
+            return grid;
+        }
+    }
+    return load_default_roman();
 }
 
 IsochroneGrid IsochroneGrid::load_default_prime()
@@ -303,6 +314,15 @@ StellarProperties IsochroneGrid::lookup(const IsochroneQuery &query) const
         props.absolute_magnitudes[bands_[i]] = lerp(lo->magnitudes[i], hi->magnitudes[i], t);
     }
     return props;
+}
+
+std::vector<double> IsochroneGrid::mass_knots(const IsochroneQuery &query) const
+{
+    const auto &rows = select_sequence(query).rows;
+    std::vector<double> masses;
+    masses.reserve(rows.size());
+    for (const auto &row : rows) masses.push_back(row.initial_mass_msun);
+    return masses;
 }
 
 MassInterval IsochroneGrid::initial_mass_interval(const IsochroneQuery &query) const
