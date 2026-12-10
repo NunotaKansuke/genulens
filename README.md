@@ -8,7 +8,8 @@ same C++ simulation core.
 ## Simulate your first events
 
 From this checkout, install the Python extension and its input tables.
-Source builds require Git, a C++ compiler, CMake and GSL.
+Source builds require Git, a C++ compiler, CMake and GSL; set
+`GSL_ROOT=/path/to/gsl` if GSL is not on the default path.
 
 ```bash
 python -m pip install .
@@ -56,6 +57,11 @@ is also available.
 The copyright of the included supplementary code `option.cpp` belongs to
 Ian A. Bond and Takahiro Sumi.
 
+## License
+
+genulens is licensed under the [GNU GPL v3.0 only](LICENSE). Bundled
+third-party licenses are in [third_party_licenses](third_party_licenses).
+
 ## Maintainer
 
 Current maintenance and operations are handled by [Kansuke Nunota](https://github.com/NunotaKansuke).
@@ -67,7 +73,7 @@ For inquiries, contact [nunota@iral.ess.sci.osaka-u.ac.jp](mailto:nunota@iral.es
 - v2.0.0 alpha 4: deterministic source-CMD IMF quadrature and corrected
   isochrone mass support across discontinuous evolutionary phases.
 - v2.0.0 alpha 3: Python API for bundled preprocessing helper tables
-  (now private helper executables).
+  (since replaced by private helper executables).
 - v2.0.0 alpha: PyPI package, refactored C++ core, direct Python API,
   source-forward isochrone support, extinction-map support, custom Python
   likelihoods, and rate-summary APIs.
