@@ -66,7 +66,7 @@ For inquiries, contact [nunota@iral.ess.sci.osaka-u.ac.jp](mailto:nunota@iral.es
 - v2.0.0 alpha 4: deterministic source-CMD IMF quadrature and corrected
   isochrone mass support across discontinuous evolutionary phases.
 - v2.0.0 alpha 3: Python API for bundled preprocessing helper tables
-  (later moved out of genulens).
+  (now private helper executables).
 - v2.0.0 alpha: PyPI package, refactored C++ core, direct Python API,
   source-forward isochrone support, extinction-map support, custom Python
   likelihoods, and rate-summary APIs.

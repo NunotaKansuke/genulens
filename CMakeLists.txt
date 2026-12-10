@@ -129,6 +129,13 @@ else()
 endif()
 
 install(TARGETS genulens genulens_core)
+# Private helper executables for downstream prior preparation. They are not
+# part of the public interface and are installed outside the executable path.
+foreach(tool IN ITEMS calc_mass_dist calc_rho_profile calc_murel_dist generate_flow_samples)
+    add_executable(${tool} tools/prior_tables/${tool}.cpp)
+    target_link_libraries(${tool} PRIVATE genulens_core)
+    install(TARGETS ${tool} RUNTIME DESTINATION share/genulens/libexec)
+endforeach()
 # Headers for native extensions linking the installed Galactic model library.
 install(DIRECTORY src/genulens DESTINATION include
     FILES_MATCHING PATTERN "*.hpp" PATTERN "*.h")
