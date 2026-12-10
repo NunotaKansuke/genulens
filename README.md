@@ -38,7 +38,6 @@ For released wheels, a local CLI build and observation constraints, see the
 | Inspect event columns or condition the simulation on measurements | [Python API](docs/python_api.md) |
 | Predict source magnitudes, colours and radii | [Source population](docs/source_forward.md) · [Extinction](docs/extinction.md) |
 | Compute optical depth and event rates | [Rate maps](docs/rate_maps.md) |
-| Prepare a Galactic prior for a GAPMOE or MOASARC fit | [GAPMOE histogram guide](https://github.com/NunotaKansuke/gapmoe/blob/dev/docs/getting-started.rst) |
 | Explore worked examples | [Python notebook](examples/python_binding.ipynb) · [CLI notebook](examples/cli_examples.ipynb) |
 
 The [documentation index](docs/README.md) also covers isochrone systematics,
@@ -66,7 +65,8 @@ For inquiries, contact [nunota@iral.ess.sci.osaka-u.ac.jp](mailto:nunota@iral.es
 
 - v2.0.0 alpha 4: deterministic source-CMD IMF quadrature and corrected
   isochrone mass support across discontinuous evolutionary phases.
-- v2.0.0 alpha 3: Python API for bundled `pre_gapmoe` helper tables.
+- v2.0.0 alpha 3: Python API for bundled preprocessing helper tables
+  (later moved out of genulens).
 - v2.0.0 alpha: PyPI package, refactored C++ core, direct Python API,
   source-forward isochrone support, extinction-map support, custom Python
   likelihoods, and rate-summary APIs.

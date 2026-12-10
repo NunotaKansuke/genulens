@@ -101,7 +101,8 @@ The following parts are intentionally not fully cleaned up yet:
 - Some CLI header and input-parameter printing still lives in `sampler.cpp`.
 - `active_state` and related compatibility macros remain in the runtime layer.
 - `raw_cli_args` still exists for legacy options.
-- GAPMOE builds its preprocessing tools against the installed genulens model library.
+- Downstream tools may link against the installed model library and headers;
+  these are not yet a stable C++ API.
 
 These are not blockers for the v2 public branch. They should be handled
 incrementally to avoid changing too much scientific logic at once.

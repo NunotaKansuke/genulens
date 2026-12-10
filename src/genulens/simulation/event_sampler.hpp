@@ -26,8 +26,8 @@ public:
         double cosl  = 1.0, sinl  = 0.0;
         double l = 0.0, b = 0.0;
 
-        // Internal hook used by the pre_gapmoe flow-training generator.
-        // A negative value preserves the standard source-mixture sampler.
+        // Hidden option: draw every source from one Galactic component.
+        // A negative value keeps the standard source-mixture sampler.
         int forced_source_component = -1;
 
         // Extinction
