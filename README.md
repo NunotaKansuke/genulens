@@ -59,6 +59,7 @@ Ian A. Bond and Takahiro Sumi.
 ## Maintainer
 
 Current maintenance and operations are handled by [Kansuke Nunota](https://github.com/NunotaKansuke).
+
 For inquiries, contact [nunota@iral.ess.sci.osaka-u.ac.jp](mailto:nunota@iral.ess.sci.osaka-u.ac.jp).
 
 ## Release History
